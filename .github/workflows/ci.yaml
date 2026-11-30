@@ -95,7 +95,7 @@ jobs:
       - run: cargo fetch --verbose
       - name: Cargo nextest
         run: |
-          CORES=$(($(nproc) > 1 ? $(nproc) / 2 : 1))
+          CORES=1
           cargo nextest run --all --frozen --no-fail-fast --build-jobs "$CORES"
         timeout-minutes: 10
 
@@ -164,7 +164,7 @@ jobs:
             --wait=true --timeout=1m
       - name: Smoke test
         run: |
-          CORES=$(($(nproc) > 1 ? $(nproc) / 2 : 1))
+          CORES=1
           uv run --frozen pytest --capture=tee-sys -n "$CORES"
         timeout-minutes: 10
 
