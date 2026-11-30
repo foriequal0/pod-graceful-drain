@@ -93,7 +93,10 @@ jobs:
         run: |
           curl -LsSf https://get.nexte.st/latest/linux | tar zxf - -C ${CARGO_HOME:-~/.cargo}/bin
       - run: cargo fetch --verbose
-      - run: cargo nextest run --all --frozen --no-fail-fast
+      - name: Cargo nextest
+        run: |
+          CORES=$(($(nproc) > 1 ? $(nproc) / 2 : 1))
+          cargo nextest run --all --frozen --no-fail-fast --build-jobs "$CORES"
         timeout-minutes: 10
 
   tests-result:
@@ -160,7 +163,9 @@ jobs:
             --set logLevel=info\\,pod_graceful_drain=trace\\,pod_graceful_drain::reflector=info \
             --wait=true --timeout=1m
       - name: Smoke test
-        run: uv run --frozen pytest --capture=tee-sys -n auto
+        run: |
+          CORES=$(($(nproc) > 1 ? $(nproc) / 2 : 1))
+          uv run --frozen pytest --capture=tee-sys -n "$CORES"
         timeout-minutes: 10
 
   smoke-tests-result:
